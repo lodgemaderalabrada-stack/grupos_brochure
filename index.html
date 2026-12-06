@@ -453,9 +453,9 @@
       font-weight: 700; font-style: italic; color: var(--cream); line-height: 1.08;
     }
     .menu-section-head {
-      font-family: 'Inter', sans-serif; font-size: 7pt; font-weight: 700;
+      font-family: 'Inter', sans-serif; font-size: 11pt; font-weight: 700;
       letter-spacing: .28em; color: var(--gold); text-transform: uppercase;
-      margin-bottom: 7px; display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
     }
     .menu-section-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(212,160,48,.4), transparent); }
     .menu-items { display: flex; flex-direction: column; gap: 4px; }
@@ -493,11 +493,11 @@
       flex-shrink: 0;
     }
     .menu-tier-currency {
-      font-family: 'Cormorant Garamond', serif; font-size: 12pt; font-weight: 700;
+      font-family: 'Cormorant Garamond', serif; font-size: 18pt; font-weight: 700;
       color: var(--gold); line-height: 1;
     }
     .menu-tier-amount {
-      font-family: 'Cormorant Garamond', serif; font-size: 22pt; font-weight: 700;
+      font-family: 'Cormorant Garamond', serif; font-size: 34pt; font-weight: 700;
       color: var(--gold); line-height: 1;
     }
     .menu-tier-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(212,160,48,.4), transparent); }
@@ -1936,6 +1936,7 @@
 <div class="toolbar" id="toolbar">
   <span class="toolbar-logo">ML LODGE</span>
   <button class="btn-edit" id="btnEdit" onclick="toggleEdit()">Editar</button>
+  <button class="btn-save" id="btnSave" onclick="saveVersion()">Guardar</button>
   <button class="btn-pdf" onclick="optimizePrint()">Descargar PDF</button>
 </div>
 
@@ -2974,6 +2975,151 @@
     area.querySelectorAll('.term-num').forEach(function(n, i) { n.textContent = i + 1; });
     termCounter = area.querySelectorAll('.term-item').length;
   }
+
+  var REPO = 'lodgemaderalabrada-stack/grupos_brochure';
+  var PHOTO_IDS = ['imgCover','imgHeroP2','imgH1','imgH2','imgH3','imgH4','imgH5','imgH6','imgH7','imgH8','imgH9','imgM1','imgM2','imgM3','imgM4','imgM5','imgMenu','imgMenu2','imgP5banner'];
+
+  function strToBase64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function buildSaveHTML() {
+    var clone = document.documentElement.cloneNode(true);
+    var body = clone.querySelector('body');
+    body.classList.remove('edit-mode');
+    clone.querySelector('#sidebar').classList.remove('open');
+    var btnE = clone.querySelector('#btnEdit');
+    if (btnE) { btnE.textContent = 'Editar'; btnE.classList.remove('active'); }
+    var btnS = clone.querySelector('#btnSave');
+    if (btnS) { btnS.textContent = 'Guardar'; btnS.disabled = false; btnS.style = ''; }
+    clone.querySelectorAll('[contenteditable]').forEach(function(el) { el.removeAttribute('contenteditable'); });
+
+    PHOTO_IDS.forEach(function(id) {
+      var src = document.getElementById(id);
+      var dst = clone.querySelector('#' + id);
+      if (src && dst) {
+        dst.setAttribute('src', src.src);
+        if (src.style.cssText) dst.style.cssText = src.style.cssText;
+      }
+    });
+
+    var srcEls = document.querySelectorAll('[data-editable]');
+    var dstEls = clone.querySelectorAll('[data-editable]');
+    srcEls.forEach(function(el, i) {
+      if (dstEls[i]) dstEls[i].innerHTML = el.innerHTML;
+    });
+
+    var srcTerms = document.getElementById('termsList');
+    var dstTerms = clone.querySelector('#termsList');
+    if (srcTerms && dstTerms) dstTerms.innerHTML = srcTerms.innerHTML;
+
+    var scripts = clone.querySelectorAll('script');
+    var curCount = document.querySelectorAll('#termsList .term-item').length;
+    scripts.forEach(function(s) {
+      if (s.textContent.indexOf('var termCounter') !== -1) {
+        s.textContent = s.textContent.replace(/var termCounter\s*=\s*\d+;/, 'var termCounter = ' + curCount + ';');
+        s.textContent = s.textContent.replace(/var PHOTO_IDS = \[.*?\];/, 'var PHOTO_IDS = ' + JSON.stringify(PHOTO_IDS) + ';');
+      }
+    });
+
+    return '<!DOCTYPE html>\n' + clone.outerHTML;
+  }
+
+  async function saveVersion() {
+    var btn = document.getElementById('btnSave');
+    var origText = btn.textContent;
+    btn.disabled = true;
+
+    var token = localStorage.getItem('gh_pat');
+    if (!token) {
+      token = prompt('Token de acceso GitHub (se guarda en este navegador):');
+      if (!token) { btn.disabled = false; return; }
+      localStorage.setItem('gh_pat', token.trim());
+      token = token.trim();
+    }
+
+    var headers = { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' };
+    var base = 'https://api.github.com/repos/' + REPO;
+
+    try {
+      btn.textContent = 'Preparando…';
+      var html = buildSaveHTML();
+
+      btn.textContent = 'Subiendo…';
+      var blobRes = await fetch(base + '/git/blobs', {
+        method: 'POST', headers: headers,
+        body: JSON.stringify({ content: strToBase64(html), encoding: 'base64' })
+      });
+      if (!blobRes.ok) {
+        var errB = await blobRes.json();
+        if (blobRes.status === 401) localStorage.removeItem('gh_pat');
+        throw new Error(errB.message || 'Error creando blob (' + blobRes.status + ')');
+      }
+      var blob = await blobRes.json();
+
+      var refRes = await fetch(base + '/git/refs/heads/master', { headers: headers });
+      var ref = await refRes.json();
+      var headSha = ref.object.sha;
+
+      var commitRes = await fetch(base + '/git/commits/' + headSha, { headers: headers });
+      var commit = await commitRes.json();
+
+      var treeRes = await fetch(base + '/git/trees', {
+        method: 'POST', headers: headers,
+        body: JSON.stringify({
+          base_tree: commit.tree.sha,
+          tree: [{ path: 'index.html', mode: '100644', type: 'blob', sha: blob.sha }]
+        })
+      });
+      var tree = await treeRes.json();
+
+      var now = new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' });
+      var newCommitRes = await fetch(base + '/git/commits', {
+        method: 'POST', headers: headers,
+        body: JSON.stringify({
+          message: 'Brochure grupal actualizado desde editor web — ' + now,
+          tree: tree.sha,
+          parents: [headSha]
+        })
+      });
+      var newCommit = await newCommitRes.json();
+
+      // Update both master and gh-pages
+      await fetch(base + '/git/refs/heads/master', {
+        method: 'PATCH', headers: headers,
+        body: JSON.stringify({ sha: newCommit.sha })
+      });
+      await fetch(base + '/git/refs/heads/gh-pages', {
+        method: 'PATCH', headers: headers,
+        body: JSON.stringify({ sha: newCommit.sha })
+      });
+
+      document.querySelectorAll('[data-editable]').forEach(function(el, idx) {
+        localStorage.removeItem('ml_edit_' + idx);
+      });
+      PHOTO_IDS.forEach(function(id) {
+        localStorage.removeItem(id + '_src');
+        localStorage.removeItem(id + '_adj');
+      });
+
+      btn.textContent = '¡Publicado!';
+      btn.style.background = '#16a085';
+      setTimeout(function() {
+        btn.textContent = origText;
+        btn.style.background = '';
+        btn.disabled = false;
+      }, 4000);
+
+    } catch(e) {
+      alert('No se pudo guardar:\n' + e.message);
+      btn.textContent = origText;
+      btn.disabled = false;
+    }
+  }
+
 </script>
 </body>
 </html>
