@@ -624,7 +624,1311 @@
     .social-cell:last-child { border-right: none; }
     .social-cell-label { font-family: 'Cinzel', serif; font-size: 5.5pt; letter-spacing: .18em; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 3px; }
     .social-cell-value { font-family: 'Inter', sans-serif; font-size: 7pt; font-weight: 500; color: var(--white); line-height: 1.4; }
-  </style>
+  
+
+/* ── CSS de pdf_hab para páginas 3–5 ── */
+
+    @page { size: A4 portrait; margin: 0; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #060E08;
+      --surface:     #0C1C0F;
+      --surface-2:   #132018;
+      --gold:        #D4A030;
+      --gold-lt:     #EDB840;
+      --gold-dk:     #9A7020;
+      --gold-glass:  rgba(212,160,48,0.12);
+      --gold-border: rgba(212,160,48,0.3);
+      --white:       #FFFFFF;
+      --cream:       #F2EAD0;
+      --cream-dim:   #B0A28A;
+      --text-dim:    #768A7A;
+      --rule:        rgba(212,160,48,0.22);
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--cream);
+      padding: 24px 0 60px;
+    }
+
+    /* ---- PAGE ---- */
+    .page {
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(ellipse at 20% 20%, #0D2214 0%, #060E08 70%);
+      color: var(--cream);
+      margin: 16px auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.8), 0 0 0 1px rgba(212,160,48,.1);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold-dk), var(--gold), var(--gold-lt), var(--gold), var(--gold-dk), transparent);
+      z-index: 20;
+    }
+
+    @media print {
+      body { padding: 0; margin: 0; background: transparent; }
+      .toolbar, .sidebar { display: none !important; }
+      .page { margin: 0 !important; box-shadow: none !important; break-after: page; page-break-after: always; }
+      .page:last-of-type { break-after: auto; page-break-after: auto; }
+      .add-item-btn, .remove-item-btn, .remove-photo-btn, .add-photo-btn { display: none !important; }
+      /* Forzar colores exactos en bandas doradas */
+      .cover-badge, .p5-banner-label {
+        background: #D4A030 !important;
+        color: #060E08 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      /* Forzar color del header superior */
+      .cover-topbar-name { color: #D4A030 !important; }
+      .cover-topbar-loc  { color: #D4B870 !important; }
+    }
+
+    /* ---- EDIT MODE ---- */
+    body.edit-mode [data-editable]:hover,
+    body.edit-mode [data-editable]:focus {
+      outline: 1.5px dashed var(--gold); outline-offset: 2px;
+      background: rgba(212,160,48,.07); border-radius: 2px; cursor: text;
+    }
+
+    /* ---- TOOLBAR ---- */
+    .toolbar {
+      position: fixed; top: 18px; right: 18px; z-index: 9999;
+      display: flex; gap: 8px; align-items: center;
+      background: rgba(6,14,8,.94); backdrop-filter: blur(14px);
+      border: 1px solid rgba(212,160,48,.28); border-radius: 10px;
+      padding: 8px 12px; box-shadow: 0 8px 32px rgba(0,0,0,.6);
+    }
+    .toolbar-logo { font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .15em; color: var(--gold); margin-right: 4px; }
+    .btn-edit {
+      font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .1em;
+      color: var(--gold); background: transparent;
+      border: 1.5px solid rgba(212,160,48,.5); border-radius: 6px;
+      padding: 6px 14px; cursor: pointer; transition: all .2s;
+    }
+    .btn-edit:hover { background: rgba(212,160,48,.12); }
+    .btn-edit.active { background: rgba(212,160,48,.18); }
+    .btn-pdf {
+      font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .1em;
+      color: var(--bg); background: var(--gold);
+      border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600;
+    }
+    .btn-pdf:hover { background: var(--gold-lt); }
+    .btn-save {
+      font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .1em;
+      color: #fff; background: #27ae60;
+      border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600;
+      transition: background .2s;
+    }
+    .btn-save:hover { background: #2ecc71; }
+    .btn-save:disabled { opacity: .6; cursor: default; }
+
+    /* ---- SIDEBAR ---- */
+    .sidebar {
+      position: fixed; top: 0; right: -300px; width: 282px; height: 100vh;
+      background: rgba(6,14,8,.97); backdrop-filter: blur(16px);
+      border-left: 1px solid rgba(212,160,48,.2);
+      z-index: 9998; transition: right .3s cubic-bezier(.4,0,.2,1);
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .sidebar.open { right: 0; }
+    .sidebar-header {
+      background: rgba(212,160,48,.08); border-bottom: 1px solid rgba(212,160,48,.2);
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 2;
+    }
+    .sidebar-header h3 { font-family: 'Cinzel', serif; font-size: 10pt; letter-spacing: .2em; color: var(--gold); }
+    .sidebar-close { background: none; border: none; color: var(--cream-dim); font-size: 18px; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+    .sidebar-close:hover { color: var(--gold); }
+    .sidebar-section { padding: 14px 16px; border-bottom: 1px solid rgba(212,160,48,.08); }
+    .sidebar-section h4 { font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; margin-bottom: 10px; }
+    .sidebar-nav-btn {
+      display: block; width: 100%; text-align: left; background: none;
+      border: 1px solid rgba(212,160,48,.12); border-radius: 5px; color: var(--cream-dim);
+      font-family: 'Inter', sans-serif; font-size: 8pt; padding: 7px 10px;
+      cursor: pointer; margin-bottom: 5px; transition: all .15s;
+    }
+    .sidebar-nav-btn:hover { background: rgba(212,160,48,.08); color: var(--gold); }
+    .photo-change-btn {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      background: none; border: 1px solid rgba(212,160,48,.15); border-radius: 5px;
+      color: var(--cream-dim); font-family: 'Inter', sans-serif; font-size: 7.5pt;
+      padding: 7px 10px; cursor: pointer; margin-bottom: 5px; transition: all .15s;
+    }
+    .photo-change-btn:hover { background: rgba(212,160,48,.08); }
+    .photo-change-btn span { color: var(--gold); font-size: 7pt; }
+    .adj-label { display: block; font-family: 'Inter', sans-serif; font-size: 7pt; color: var(--cream-dim); margin: 8px 0 3px; }
+    .adj-slider {
+      width: 100%; -webkit-appearance: none; appearance: none;
+      height: 3px; border-radius: 2px; background: rgba(212,160,48,.2); outline: none;
+    }
+    .adj-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); cursor: pointer; }
+    .adj-reset-btn {
+      margin-top: 10px; width: 100%; background: none;
+      border: 1px solid rgba(212,160,48,.2); border-radius: 4px;
+      color: var(--cream-dim); font-family: 'Inter', sans-serif; font-size: 7.5pt;
+      padding: 6px; cursor: pointer;
+    }
+    .adj-reset-btn:hover { background: rgba(212,160,48,.08); }
+    .sidebar-tip { font-family: 'Inter', sans-serif; font-size: 7.5pt; color: rgba(212,160,48,.5); font-style: italic; line-height: 1.5; padding: 12px 16px; }
+
+    /* ---- PHOTO ROW (sidebar) ---- */
+    .photo-row-item {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 5px; padding-bottom: 5px;
+      border-bottom: 1px solid rgba(212,160,48,.07);
+    }
+    .photo-row-name {
+      font-family: 'Inter', sans-serif; font-size: 7.5pt; color: var(--cream-dim);
+      flex: 1; min-width: 0; padding-right: 6px; line-height: 1.3;
+    }
+    .photo-row-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .photo-action-btn {
+      font-family: 'Inter', sans-serif; font-size: 7pt; color: var(--gold);
+      background: none; border: 1px solid rgba(212,160,48,.22); border-radius: 3px;
+      padding: 3px 8px; cursor: pointer; transition: all .15s;
+    }
+    .photo-action-btn:hover { background: rgba(212,160,48,.1); }
+
+    /* ---- PHOTO WRAP ---- */
+    .photo-wrap { position: relative; overflow: hidden; }
+    .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    body.edit-mode .photo-wrap:hover .photo-overlay { opacity: 1; }
+    .photo-overlay {
+      position: absolute; inset: 0; background: rgba(6,14,8,.62);
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; opacity: 0; transition: opacity .2s; z-index: 5;
+    }
+    .photo-overlay-btn, .photo-adj-btn {
+      font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .12em;
+      border: none; border-radius: 5px; padding: 7px 12px; cursor: pointer;
+    }
+    .photo-overlay-btn { color: var(--bg); background: var(--gold); }
+    .photo-adj-btn { color: var(--gold); background: rgba(212,160,48,.15); border: 1px solid rgba(212,160,48,.4); }
+
+    /* ---- UTILITY ---- */
+    .gold-rule {
+      width: 100%; height: 1px; flex-shrink: 0;
+      background: linear-gradient(90deg, transparent 2%, var(--gold-dk) 20%, var(--gold) 50%, var(--gold-dk) 80%, transparent 98%);
+      opacity: 0.6;
+    }
+    .gold-rule-short { width: 70px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 auto; opacity: 0.6; }
+
+    /* ---- PAGE FOOTER ---- */
+    .page-footer {
+      flex-shrink: 0; height: 24px; border-top: 1px solid rgba(212,160,48,.22);
+      padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(0,0,0,.3);
+    }
+    .footer-name { font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .18em; color: var(--gold-lt); font-weight: 600; }
+    .footer-line { width: 1px; height: 12px; background: rgba(212,160,48,.35); }
+    .footer-phone { font-family: 'Inter', sans-serif; font-size: 7pt; font-weight: 400; color: var(--cream-dim); }
+
+    /* ================================================================
+       PAGE 1 — PORTADA
+    ================================================================ */
+    .cover-bg { position: absolute; inset: 0; z-index: 0; }
+    .cover-bg img { width: 100%; height: 100%; object-fit: cover; }
+    .cover-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(to bottom,
+        rgba(6,14,8,.15) 0%,
+        rgba(6,14,8,.04) 25%,
+        rgba(6,14,8,.30) 65%,
+        rgba(4,9,5,.94) 100%);
+    }
+    .cover-topbar, .cover-main, .cover-contact-bar { position: relative; z-index: 2; }
+    .cover-topbar {
+      flex-shrink: 0; height: 50px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 26px; border-bottom: 1px solid rgba(212,160,48,.22);
+      background: rgba(4,9,5,.42);
+    }
+    .cover-topbar-name { font-family: 'Cinzel', serif; font-size: 10pt; letter-spacing: .34em; color: var(--gold); text-transform: uppercase; font-weight: 700; }
+    .cover-topbar-loc { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 400; letter-spacing: .12em; color: var(--cream-dim); }
+    .cover-main {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 0 36px;
+    }
+    .cover-glass-card {
+      background: rgba(4,9,5,0.42);
+      border: 1px solid rgba(212,160,48,0.3);
+      border-radius: 6px;
+      padding: 26px 38px;
+      max-width: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .cover-badge {
+      font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .34em;
+      color: var(--bg);
+      background: var(--gold);
+      font-weight: 600;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      padding: 5px 20px; border-radius: 2px;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+    .cover-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 52pt;
+      font-weight: 700; font-style: italic; color: var(--white);
+      line-height: 1.08; margin-bottom: 20px;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.7);
+      letter-spacing: -0.01em;
+    }
+    .cover-tagline {
+      font-family: 'Inter', sans-serif; font-size: 10pt; font-weight: 400;
+      color: var(--cream-dim); letter-spacing: .16em; margin-bottom: 18px;
+    }
+    .cover-contact-bar {
+      flex-shrink: 0; display: grid; grid-template-columns: repeat(4,1fr);
+      border-top: 1px solid rgba(212,160,48,.38); background: rgba(4,9,5,.86);
+    }
+    .cover-contact-item { padding: 15px 10px; text-align: center; border-right: 1px solid rgba(212,160,48,.18); }
+    .cover-contact-item:last-child { border-right: none; }
+    .contact-label { font-family: 'Cinzel', serif; font-size: 6.5pt; letter-spacing: .25em; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 6px; font-weight: 600; }
+    .contact-value { font-family: 'Inter', sans-serif; font-size: 9pt; font-weight: 400; color: var(--cream); line-height: 1.65; }
+
+    /* ================================================================
+       PAGE 2 — TARIFAS DE HABITACIONES
+    ================================================================ */
+    .p2-hero { flex-shrink: 0; height: 80mm; position: relative; overflow: hidden; }
+    .p2-hero .photo-wrap { width: 100%; height: 100%; }
+    .p2-hero-overlay {
+      position: absolute; inset: 0; z-index: 2;
+      background: linear-gradient(to bottom, rgba(4,9,5,.06) 0%, rgba(4,9,5,.18) 42%, rgba(4,9,5,.78) 76%, rgba(4,9,5,.94) 100%);
+    }
+    .p2-hero-text { position: absolute; bottom: 24px; left: 28px; z-index: 3; }
+    .p2-hero-label {
+      font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .3em;
+      color: var(--bg); background: var(--gold);
+      display: inline-block; padding: 3px 12px; border-radius: 2px;
+      margin-bottom: 10px;
+    }
+    .p2-hero-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 40pt;
+      font-weight: 700; font-style: italic; color: var(--white);
+      line-height: 1.08;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.7);
+    }
+    .p2-content {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: space-between; padding: 14px 24px 12px; overflow: hidden;
+    }
+
+    /* rate tables */
+    .rate-tables { display: flex; gap: 12px; }
+    .rate-table { flex: 1; border: 1px solid rgba(212,160,48,0.28); border-radius: 8px; overflow: hidden; }
+    .rate-table-header {
+      background: rgba(212,160,48,0.12); border-bottom: 1px solid rgba(212,160,48,0.22);
+      padding: 13px 18px; display: flex; align-items: center; gap: 10px;
+    }
+    .rate-table-header-title { font-family: 'Cinzel', serif; font-size: 9pt; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; font-weight: 600; }
+    .rate-table-subnote { font-family: 'Inter', sans-serif; font-size: 7.5pt; color: var(--cream-dim); margin-top: 3px; }
+    .rate-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .rate-row:last-child { border-bottom: none; }
+    .rate-row-type { font-family: 'Inter', sans-serif; font-size: 10pt; color: var(--cream); }
+    .rate-row-type small { font-size: 8.5pt; color: var(--cream-dim); }
+    .rate-row-price { font-family: 'Cormorant Garamond', serif; font-size: 26pt; font-weight: 700; color: var(--gold-lt); line-height: 1; }
+    .rate-row-price sup { font-size: 11pt; color: var(--gold); vertical-align: super; }
+
+    /* service tiles */
+    .services-heading {
+      font-family: 'Inter', sans-serif; font-size: 8.5pt; font-weight: 700;
+      letter-spacing: .24em; color: var(--gold); text-transform: uppercase;
+      text-align: center; margin-bottom: 10px;
+    }
+    .services-tiles { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; }
+    .svc-tile {
+      border: 1px solid rgba(212,160,48,0.25); border-radius: 8px;
+      padding: 14px 10px 12px; text-align: center;
+      background: linear-gradient(160deg, rgba(255,255,255,.025), rgba(212,160,48,.05));
+      position: relative; overflow: hidden;
+    }
+    .svc-tile::before {
+      content: ''; position: absolute; top: 0; left: 15%; right: 15%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .svc-tile svg { display: block; margin: 0 auto 7px; }
+    .svc-tile-name { font-family: 'Inter', sans-serif; font-size: 8.5pt; font-weight: 700; color: var(--white); display: block; letter-spacing: .04em; }
+    .svc-tile-desc { font-family: 'Inter', sans-serif; font-size: 7.5pt; font-weight: 400; color: var(--cream-dim); line-height: 1.35; display: block; margin-top: 3px; }
+
+    /* payment */
+    .payment-row { display: flex; gap: 10px; }
+    .payment-card { flex: 1; border: 1px solid rgba(212,160,48,0.25); border-radius: 8px; overflow: hidden; }
+    .payment-card-header {
+      background: rgba(212,160,48,.1); border-bottom: 1px solid rgba(212,160,48,.2);
+      padding: 8px 12px;
+      font-family: 'Inter', sans-serif; font-size: 7.5pt; font-weight: 600;
+      letter-spacing: .1em; color: var(--gold); text-transform: uppercase; text-align: center;
+    }
+    .payment-card-body { padding: 9px 12px; }
+    .method-detail { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 400; color: var(--cream); line-height: 1.65; }
+
+    /* checkin — 5 columns */
+    .checkin-strip { display: grid; grid-template-columns: repeat(5,1fr); border: 1px solid rgba(212,160,48,.22); border-radius: 8px; overflow: hidden; }
+    .ci-cell { text-align: center; padding: 14px 8px; border-right: 1px solid rgba(212,160,48,.14); }
+    .ci-cell:last-child { border-right: none; }
+    .ci-label { font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .15em; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 6px; font-weight: 600; }
+    .ci-value { font-family: 'Cormorant Garamond', serif; font-size: 20pt; font-weight: 700; color: var(--white); line-height: 1; }
+    .ci-note { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 400; color: var(--cream-dim); display: block; margin-top: 3px; }
+
+    /* add/remove buttons */
+    .add-item-btn {
+      display: none; align-items: center; gap: 5px;
+      font-family: 'Inter', sans-serif; font-size: 7pt; font-weight: 600; color: var(--gold);
+      background: none; border: 1px dashed rgba(212,160,48,0.4); border-radius: 4px;
+      padding: 4px 10px; cursor: pointer; margin-top: 4px; letter-spacing: .05em;
+    }
+    body.edit-mode .add-item-btn { display: inline-flex; }
+    .remove-item-btn {
+      display: none; background: none; border: none;
+      color: rgba(212,160,48,0.5); font-size: 10pt; cursor: pointer;
+      padding: 0 0 0 6px; line-height: 1; flex-shrink: 0;
+    }
+    body.edit-mode .remove-item-btn { display: inline; }
+
+    /* ---- ADD/REMOVE PHOTO BUTTONS ---- */
+    .add-photo-btn {
+      display: none; align-items: center; gap: 5px;
+      font-family: 'Inter', sans-serif; font-size: 7pt; font-weight: 600; color: var(--gold);
+      background: none; border: 1px dashed rgba(212,160,48,0.4); border-radius: 4px;
+      padding: 4px 10px; cursor: pointer; margin: 4px; letter-spacing: .05em;
+    }
+    body.edit-mode .add-photo-btn { display: inline-flex; }
+    .remove-photo-btn {
+      display: none; position: absolute; top: 6px; right: 6px; z-index: 10;
+      background: rgba(6,14,8,.85); border: 1px solid rgba(212,160,48,.5);
+      color: var(--gold); font-size: 9pt; cursor: pointer;
+      padding: 2px 7px; border-radius: 4px; line-height: 1;
+    }
+    body.edit-mode .remove-photo-btn { display: block; }
+    body.edit-mode .hab-cell .hab-label { z-index: 6; }
+    body.edit-mode .hab-cell:hover .photo-overlay { opacity: 1; }
+    body.edit-mode .mosaic-cell:hover .photo-overlay { opacity: 1; }
+
+    /* ---- RESERVA INFO (texto libre) ---- */
+    .reserva-info { padding: 2px 0 7px; }
+    .reserva-info-title { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 700; color: var(--gold); letter-spacing: .03em; margin-bottom: 5px; }
+    .reserva-list { list-style: none; display: flex; flex-direction: column; gap: 1px; padding: 0; margin-bottom: 7px; }
+    .reserva-list li { font-family: 'Inter', sans-serif; font-size: 8pt; color: var(--cream-dim); padding-left: 14px; position: relative; line-height: 1.65; }
+    .reserva-list li::before { content: '◆'; position: absolute; left: 0; top: 4px; color: var(--gold); font-size: 5pt; }
+    .reserva-info-sub { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 600; color: var(--cream); }
+
+    /* ================================================================
+       PAGE — RESERVA Y MEDIOS DE PAGO
+    ================================================================ */
+    .reserva-page-inner {
+      flex: 1; display: flex; flex-direction: column;
+      padding: 22px 40px 16px; gap: 13px; overflow: hidden;
+    }
+    .reserva-page-header { flex-shrink: 0; }
+    .reserva-page-label {
+      font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .32em;
+      color: var(--bg); background: var(--gold);
+      display: inline-block; padding: 3px 14px; border-radius: 2px;
+      margin-bottom: 8px; font-weight: 600;
+    }
+    .reserva-page-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 26pt;
+      font-weight: 700; font-style: italic; color: var(--white); line-height: 1.08;
+    }
+    .reserva-bloque { flex-shrink: 0; }
+    .reserva-bloque-titulo {
+      font-family: 'Inter', sans-serif; font-size: 9.5pt; font-weight: 700;
+      color: var(--gold); letter-spacing: .02em; margin-bottom: 8px;
+    }
+    .reserva-lista-grande { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .reserva-lista-grande li {
+      font-family: 'Inter', sans-serif; font-size: 9.5pt; color: var(--cream);
+      padding-left: 18px; position: relative; line-height: 1.55;
+    }
+    .reserva-lista-grande li::before {
+      content: '◆'; position: absolute; left: 0; top: 5px;
+      color: var(--gold); font-size: 6pt;
+    }
+    .reserva-pago-aviso {
+      font-family: 'Cormorant Garamond', serif; font-size: 13.5pt; font-weight: 600;
+      font-style: italic; color: var(--white); line-height: 1.35;
+      border-left: 3px solid var(--gold); padding-left: 15px; flex-shrink: 0;
+    }
+    .reserva-pago-cards { display: flex; gap: 12px; flex-shrink: 0; }
+    .pago-card {
+      flex: 1; border: 1px solid rgba(212,160,48,.3); border-radius: 8px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .pago-card-header {
+      background: rgba(212,160,48,.12); border-bottom: 1px solid rgba(212,160,48,.22);
+      padding: 9px 16px; font-family: 'Cinzel', serif; font-size: 8pt;
+      font-weight: 700; letter-spacing: .15em; color: var(--gold);
+      text-transform: uppercase; text-align: center;
+    }
+    .pago-card-body { padding: 11px 16px; display: flex; flex-direction: column; gap: 7px; }
+    .pago-detail { display: flex; flex-direction: column; gap: 1px; }
+    .pago-label {
+      font-family: 'Cinzel', serif; font-size: 6pt; letter-spacing: .18em;
+      color: var(--gold); text-transform: uppercase; font-weight: 600;
+    }
+    .pago-value {
+      font-family: 'Inter', sans-serif; font-size: 9.5pt; color: var(--cream); font-weight: 500;
+    }
+    .pago-card-yape { flex: 0.6; }
+    .pago-yape-num {
+      font-family: 'Cormorant Garamond', serif; font-size: 26pt;
+      font-weight: 700; color: var(--gold-lt); line-height: 1; margin-bottom: 5px;
+    }
+    .pago-yape-titular {
+      font-family: 'Inter', sans-serif; font-size: 8.5pt; color: var(--cream-dim);
+    }
+
+    /* ================================================================
+       PAGE — CARACTERÍSTICAS DE HABITACIONES
+    ================================================================ */
+    .carac-inner {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: center; padding: 36px 42px;
+    }
+    .carac-label {
+      font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .32em;
+      color: var(--bg); background: var(--gold);
+      display: inline-block; padding: 4px 16px; border-radius: 2px;
+      margin-bottom: 16px; font-weight: 600;
+    }
+    .carac-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 30pt;
+      font-weight: 700; font-style: italic; color: var(--white);
+      line-height: 1.08; margin-bottom: 36px;
+    }
+    .carac-table { width: 100%; border-collapse: collapse; border: 1px solid rgba(212,160,48,.3); border-radius: 8px; overflow: hidden; }
+    .carac-table thead tr { background: var(--gold); }
+    .carac-table th {
+      font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .22em;
+      color: var(--bg); font-weight: 700; text-transform: uppercase;
+      padding: 13px 20px; text-align: left;
+    }
+    .carac-table th:last-child { text-align: center; width: 60px; }
+    .carac-table td {
+      font-family: 'Inter', sans-serif; font-size: 10pt; color: var(--cream);
+      padding: 17px 20px; border-bottom: 1px solid rgba(212,160,48,.1); line-height: 1.4;
+    }
+    .carac-table tr:last-child td { border-bottom: none; }
+    .carac-table tr:nth-child(even) td { background: rgba(255,255,255,.025); }
+    .carac-td-tipo {
+      font-family: 'Cinzel', serif; font-size: 9pt; font-weight: 700;
+      color: var(--gold); letter-spacing: .08em; white-space: nowrap;
+    }
+    .carac-td-pax {
+      text-align: center; font-family: 'Cormorant Garamond', serif;
+      font-size: 22pt; font-weight: 700; color: var(--white); line-height: 1;
+    }
+
+    /* ================================================================
+       PAGE 2b — GALERÍA HABITACIONES
+    ================================================================ */
+    .hab-grid {
+      flex: 1; display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 2px; overflow: hidden; background: var(--bg);
+    }
+    .hab-cell { position: relative; overflow: hidden; }
+    .hab-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hab-label {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
+      background: linear-gradient(to top, rgba(4,9,5,.75) 0%, transparent 100%);
+      padding: 22px 12px 9px;
+    }
+    .hab-label-type {
+      font-family: 'Cinzel', serif; font-size: 10pt; letter-spacing: .18em;
+      color: var(--gold); text-transform: uppercase; display: block;
+      font-weight: 700;
+      text-shadow: 0 1px 6px rgba(0,0,0,1), 0 0 12px rgba(0,0,0,.8);
+    }
+    .hab-label-name {
+      font-family: 'Cormorant Garamond', serif; font-size: 12pt; font-weight: 700;
+      font-style: italic; color: var(--white); line-height: 1.1;
+      text-shadow: 0 1px 6px rgba(0,0,0,.9);
+    }
+
+    /* ================================================================
+       PAGE 3 — INSTALACIONES
+    ================================================================ */
+    .p3-header {
+      flex-shrink: 0; height: 52px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-bottom: 1px solid rgba(212,160,48,.18); background: rgba(0,0,0,.14);
+    }
+    .p3-header-label {
+      font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .3em;
+      color: var(--bg); background: var(--gold);
+      display: inline-block; padding: 3px 12px; border-radius: 2px; margin-bottom: 5px;
+    }
+    .p3-header-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 18pt;
+      font-style: italic; font-weight: 700; color: var(--cream); line-height: 1.1;
+    }
+    .photo-mosaic { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .mosaic-gap { flex-shrink: 0; height: 2px; background: var(--bg); }
+    .mosaic-row { display: flex; flex-shrink: 0; }
+    .mosaic-row.r1 { flex: 1.1; } .mosaic-row.r2 { flex: 1.3; } .mosaic-row.r3 { flex: 1; }
+    .mosaic-cell { position: relative; overflow: hidden; flex-shrink: 0; }
+    .mosaic-cell + .mosaic-cell { margin-left: 2px; }
+    .mosaic-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mosaic-caption-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(to top, rgba(4,9,5,.82) 0%, transparent 100%);
+      padding: 18px 10px 8px; z-index: 2;
+    }
+    .mosaic-caption {
+      font-family: 'Inter', sans-serif; font-size: 8.5pt; font-weight: 500;
+      color: var(--white);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      line-height: 1.3;
+    }
+
+    /* ================================================================
+       PAGE 4 — TERMINOS Y CONDICIONES
+    ================================================================ */
+    .p5-banner { flex-shrink: 0; height: 46mm; position: relative; overflow: hidden; }
+    .p5-banner .photo-wrap { width: 100%; height: 100%; }
+    .p5-banner-overlay {
+      position: absolute; inset: 0; z-index: 2;
+      background: linear-gradient(to bottom, rgba(4,9,5,.06) 0%, rgba(4,9,5,.65) 100%);
+    }
+    .p5-banner-title { position: absolute; bottom: 20px; left: 26px; z-index: 3; }
+    .p5-banner-label {
+      font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .3em;
+      color: var(--bg); background: var(--gold);
+      font-weight: 600;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      display: inline-block; padding: 3px 12px; border-radius: 2px;
+      margin-bottom: 10px;
+    }
+    .p5-banner-h {
+      font-family: 'Cormorant Garamond', serif; font-size: 36pt;
+      font-weight: 700; font-style: italic; color: var(--white); line-height: 1.08;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.7);
+    }
+    .p5-banner-sub {
+      font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 400;
+      color: var(--cream-dim); letter-spacing: .08em; display: block; margin-top: 5px;
+    }
+
+    /* flat auto-grid terms */
+    .p5-terms-area {
+      flex: 1; display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: auto;
+      align-content: start;
+      gap: 8px 20px;
+      padding: 14px 20px 10px;
+      overflow: hidden;
+    }
+    .term-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 10px;
+      border-left: 2.5px solid rgba(212,160,48,0.5);
+      border-radius: 5px;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid rgba(212,160,48,.1);
+    }
+    .term-num {
+      font-family: 'Cormorant Garamond', serif; font-size: 22pt; font-weight: 700;
+      color: rgba(212,160,48,.70); line-height: 1; flex-shrink: 0; width: 26px; text-align: right;
+    }
+    .term-body { flex: 1; }
+    .term-title {
+      font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 700;
+      letter-spacing: .10em; color: var(--gold); text-transform: uppercase;
+      display: block; margin-bottom: 4px;
+    }
+    .term-desc { font-family: 'Inter', sans-serif; font-size: 8.5pt; font-weight: 400; color: var(--cream-dim); line-height: 1.65; }
+
+    /* social — 5 columns */
+    .social-block { flex-shrink: 0; padding: 14px 24px 14px; }
+    .social-title {
+      font-family: 'Cinzel', serif; font-size: 10pt; letter-spacing: .28em;
+      color: var(--gold); text-transform: uppercase; text-align: center; margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .social-grid {
+      display: grid; grid-template-columns: repeat(5,1fr);
+      border: 1px solid rgba(212,160,48,.25); border-radius: 10px; overflow: hidden;
+    }
+    .social-cell svg { display: block; margin: 0 auto 8px; }
+    .social-cell { text-align: center; padding: 18px 8px; border-right: 1px solid rgba(212,160,48,.14); }
+    .social-cell:last-child { border-right: none; }
+    .social-cell-label { font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .18em; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 5px; font-weight: 600; }
+    .social-cell-value { font-family: 'Inter', sans-serif; font-size: 9pt; font-weight: 500; color: var(--white); line-height: 1.4; }
+  
+
+
+/* ── CSS pdf_hab — páginas 3-5 ── */
+
+    @page { size: A4 portrait; margin: 0; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #060E08;
+      --surface:     #0C1C0F;
+      --surface-2:   #132018;
+      --gold:        #D4A030;
+      --gold-lt:     #EDB840;
+      --gold-dk:     #9A7020;
+      --gold-glass:  rgba(212,160,48,0.12);
+      --gold-border: rgba(212,160,48,0.3);
+      --white:       #FFFFFF;
+      --cream:       #F2EAD0;
+      --cream-dim:   #B0A28A;
+      --text-dim:    #768A7A;
+      --rule:        rgba(212,160,48,0.22);
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--cream);
+      padding: 24px 0 60px;
+    }
+
+    /* ---- PAGE ---- */
+    .page {
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(ellipse at 20% 20%, #0D2214 0%, #060E08 70%);
+      color: var(--cream);
+      margin: 16px auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.8), 0 0 0 1px rgba(212,160,48,.1);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold-dk), var(--gold), var(--gold-lt), var(--gold), var(--gold-dk), transparent);
+      z-index: 20;
+    }
+
+    @media print {
+      body { padding: 0; margin: 0; background: transparent; }
+      .toolbar, .sidebar { display: none !important; }
+      .page { margin: 0 !important; box-shadow: none !important; break-after: page; page-break-after: always; }
+      .page:last-of-type { break-after: auto; page-break-after: auto; }
+      .add-item-btn, .remove-item-btn, .remove-photo-btn, .add-photo-btn { display: none !important; }
+      /* Forzar colores exactos en bandas doradas */
+      .cover-badge, .p5-banner-label {
+        background: #D4A030 !important;
+        color: #060E08 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      /* Forzar color del header superior */
+      .cover-topbar-name { color: #D4A030 !important; }
+      .cover-topbar-loc  { color: #D4B870 !important; }
+    }
+
+    /* ---- EDIT MODE ---- */
+    body.edit-mode [data-editable]:hover,
+    body.edit-mode [data-editable]:focus {
+      outline: 1.5px dashed var(--gold); outline-offset: 2px;
+      background: rgba(212,160,48,.07); border-radius: 2px; cursor: text;
+    }
+
+    /* ---- TOOLBAR ---- */
+    .toolbar {
+      position: fixed; top: 18px; right: 18px; z-index: 9999;
+      display: flex; gap: 8px; align-items: center;
+      background: rgba(6,14,8,.94); backdrop-filter: blur(14px);
+      border: 1px solid rgba(212,160,48,.28); border-radius: 10px;
+      padding: 8px 12px; box-shadow: 0 8px 32px rgba(0,0,0,.6);
+    }
+    .toolbar-logo { font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .15em; color: var(--gold); margin-right: 4px; }
+    .btn-edit {
+      font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .1em;
+      color: var(--gold); background: transparent;
+      border: 1.5px solid rgba(212,160,48,.5); border-radius: 6px;
+      padding: 6px 14px; cursor: pointer; transition: all .2s;
+    }
+    .btn-edit:hover { background: rgba(212,160,48,.12); }
+    .btn-edit.active { background: rgba(212,160,48,.18); }
+    .btn-pdf {
+      font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .1em;
+      color: var(--bg); background: var(--gold);
+      border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600;
+    }
+    .btn-pdf:hover { background: var(--gold-lt); }
+    .btn-save {
+      font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .1em;
+      color: #fff; background: #27ae60;
+      border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600;
+      transition: background .2s;
+    }
+    .btn-save:hover { background: #2ecc71; }
+    .btn-save:disabled { opacity: .6; cursor: default; }
+
+    /* ---- SIDEBAR ---- */
+    .sidebar {
+      position: fixed; top: 0; right: -300px; width: 282px; height: 100vh;
+      background: rgba(6,14,8,.97); backdrop-filter: blur(16px);
+      border-left: 1px solid rgba(212,160,48,.2);
+      z-index: 9998; transition: right .3s cubic-bezier(.4,0,.2,1);
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .sidebar.open { right: 0; }
+    .sidebar-header {
+      background: rgba(212,160,48,.08); border-bottom: 1px solid rgba(212,160,48,.2);
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 2;
+    }
+    .sidebar-header h3 { font-family: 'Cinzel', serif; font-size: 10pt; letter-spacing: .2em; color: var(--gold); }
+    .sidebar-close { background: none; border: none; color: var(--cream-dim); font-size: 18px; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+    .sidebar-close:hover { color: var(--gold); }
+    .sidebar-section { padding: 14px 16px; border-bottom: 1px solid rgba(212,160,48,.08); }
+    .sidebar-section h4 { font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; margin-bottom: 10px; }
+    .sidebar-nav-btn {
+      display: block; width: 100%; text-align: left; background: none;
+      border: 1px solid rgba(212,160,48,.12); border-radius: 5px; color: var(--cream-dim);
+      font-family: 'Inter', sans-serif; font-size: 8pt; padding: 7px 10px;
+      cursor: pointer; margin-bottom: 5px; transition: all .15s;
+    }
+    .sidebar-nav-btn:hover { background: rgba(212,160,48,.08); color: var(--gold); }
+    .photo-change-btn {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      background: none; border: 1px solid rgba(212,160,48,.15); border-radius: 5px;
+      color: var(--cream-dim); font-family: 'Inter', sans-serif; font-size: 7.5pt;
+      padding: 7px 10px; cursor: pointer; margin-bottom: 5px; transition: all .15s;
+    }
+    .photo-change-btn:hover { background: rgba(212,160,48,.08); }
+    .photo-change-btn span { color: var(--gold); font-size: 7pt; }
+    .adj-label { display: block; font-family: 'Inter', sans-serif; font-size: 7pt; color: var(--cream-dim); margin: 8px 0 3px; }
+    .adj-slider {
+      width: 100%; -webkit-appearance: none; appearance: none;
+      height: 3px; border-radius: 2px; background: rgba(212,160,48,.2); outline: none;
+    }
+    .adj-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); cursor: pointer; }
+    .adj-reset-btn {
+      margin-top: 10px; width: 100%; background: none;
+      border: 1px solid rgba(212,160,48,.2); border-radius: 4px;
+      color: var(--cream-dim); font-family: 'Inter', sans-serif; font-size: 7.5pt;
+      padding: 6px; cursor: pointer;
+    }
+    .adj-reset-btn:hover { background: rgba(212,160,48,.08); }
+    .sidebar-tip { font-family: 'Inter', sans-serif; font-size: 7.5pt; color: rgba(212,160,48,.5); font-style: italic; line-height: 1.5; padding: 12px 16px; }
+
+    /* ---- PHOTO ROW (sidebar) ---- */
+    .photo-row-item {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 5px; padding-bottom: 5px;
+      border-bottom: 1px solid rgba(212,160,48,.07);
+    }
+    .photo-row-name {
+      font-family: 'Inter', sans-serif; font-size: 7.5pt; color: var(--cream-dim);
+      flex: 1; min-width: 0; padding-right: 6px; line-height: 1.3;
+    }
+    .photo-row-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .photo-action-btn {
+      font-family: 'Inter', sans-serif; font-size: 7pt; color: var(--gold);
+      background: none; border: 1px solid rgba(212,160,48,.22); border-radius: 3px;
+      padding: 3px 8px; cursor: pointer; transition: all .15s;
+    }
+    .photo-action-btn:hover { background: rgba(212,160,48,.1); }
+
+    /* ---- PHOTO WRAP ---- */
+    .photo-wrap { position: relative; overflow: hidden; }
+    .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    body.edit-mode .photo-wrap:hover .photo-overlay { opacity: 1; }
+    .photo-overlay {
+      position: absolute; inset: 0; background: rgba(6,14,8,.62);
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; opacity: 0; transition: opacity .2s; z-index: 5;
+    }
+    .photo-overlay-btn, .photo-adj-btn {
+      font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .12em;
+      border: none; border-radius: 5px; padding: 7px 12px; cursor: pointer;
+    }
+    .photo-overlay-btn { color: var(--bg); background: var(--gold); }
+    .photo-adj-btn { color: var(--gold); background: rgba(212,160,48,.15); border: 1px solid rgba(212,160,48,.4); }
+
+    /* ---- UTILITY ---- */
+    .gold-rule {
+      width: 100%; height: 1px; flex-shrink: 0;
+      background: linear-gradient(90deg, transparent 2%, var(--gold-dk) 20%, var(--gold) 50%, var(--gold-dk) 80%, transparent 98%);
+      opacity: 0.6;
+    }
+    .gold-rule-short { width: 70px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 auto; opacity: 0.6; }
+
+    /* ---- PAGE FOOTER ---- */
+    .page-footer {
+      flex-shrink: 0; height: 24px; border-top: 1px solid rgba(212,160,48,.22);
+      padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(0,0,0,.3);
+    }
+    .footer-name { font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .18em; color: var(--gold-lt); font-weight: 600; }
+    .footer-line { width: 1px; height: 12px; background: rgba(212,160,48,.35); }
+    .footer-phone { font-family: 'Inter', sans-serif; font-size: 7pt; font-weight: 400; color: var(--cream-dim); }
+
+    /* ================================================================
+       PAGE 1 — PORTADA
+    ================================================================ */
+    .cover-bg { position: absolute; inset: 0; z-index: 0; }
+    .cover-bg img { width: 100%; height: 100%; object-fit: cover; }
+    .cover-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(to bottom,
+        rgba(6,14,8,.15) 0%,
+        rgba(6,14,8,.04) 25%,
+        rgba(6,14,8,.30) 65%,
+        rgba(4,9,5,.94) 100%);
+    }
+    .cover-topbar, .cover-main, .cover-contact-bar { position: relative; z-index: 2; }
+    .cover-topbar {
+      flex-shrink: 0; height: 50px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 26px; border-bottom: 1px solid rgba(212,160,48,.22);
+      background: rgba(4,9,5,.42);
+    }
+    .cover-topbar-name { font-family: 'Cinzel', serif; font-size: 10pt; letter-spacing: .34em; color: var(--gold); text-transform: uppercase; font-weight: 700; }
+    .cover-topbar-loc { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 400; letter-spacing: .12em; color: var(--cream-dim); }
+    .cover-main {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 0 36px;
+    }
+    .cover-glass-card {
+      background: rgba(4,9,5,0.42);
+      border: 1px solid rgba(212,160,48,0.3);
+      border-radius: 6px;
+      padding: 26px 38px;
+      max-width: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .cover-badge {
+      font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .34em;
+      color: var(--bg);
+      background: var(--gold);
+      font-weight: 600;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      padding: 5px 20px; border-radius: 2px;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+    .cover-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 52pt;
+      font-weight: 700; font-style: italic; color: var(--white);
+      line-height: 1.08; margin-bottom: 20px;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.7);
+      letter-spacing: -0.01em;
+    }
+    .cover-tagline {
+      font-family: 'Inter', sans-serif; font-size: 10pt; font-weight: 400;
+      color: var(--cream-dim); letter-spacing: .16em; margin-bottom: 18px;
+    }
+    .cover-contact-bar {
+      flex-shrink: 0; display: grid; grid-template-columns: repeat(4,1fr);
+      border-top: 1px solid rgba(212,160,48,.38); background: rgba(4,9,5,.86);
+    }
+    .cover-contact-item { padding: 15px 10px; text-align: center; border-right: 1px solid rgba(212,160,48,.18); }
+    .cover-contact-item:last-child { border-right: none; }
+    .contact-label { font-family: 'Cinzel', serif; font-size: 6.5pt; letter-spacing: .25em; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 6px; font-weight: 600; }
+    .contact-value { font-family: 'Inter', sans-serif; font-size: 9pt; font-weight: 400; color: var(--cream); line-height: 1.65; }
+
+    /* ================================================================
+       PAGE 2 — TARIFAS DE HABITACIONES
+    ================================================================ */
+    .p2-hero { flex-shrink: 0; height: 80mm; position: relative; overflow: hidden; }
+    .p2-hero .photo-wrap { width: 100%; height: 100%; }
+    .p2-hero-overlay {
+      position: absolute; inset: 0; z-index: 2;
+      background: linear-gradient(to bottom, rgba(4,9,5,.06) 0%, rgba(4,9,5,.18) 42%, rgba(4,9,5,.78) 76%, rgba(4,9,5,.94) 100%);
+    }
+    .p2-hero-text { position: absolute; bottom: 24px; left: 28px; z-index: 3; }
+    .p2-hero-label {
+      font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .3em;
+      color: var(--bg); background: var(--gold);
+      display: inline-block; padding: 3px 12px; border-radius: 2px;
+      margin-bottom: 10px;
+    }
+    .p2-hero-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 40pt;
+      font-weight: 700; font-style: italic; color: var(--white);
+      line-height: 1.08;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.7);
+    }
+    .p2-content {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: space-between; padding: 14px 24px 12px; overflow: hidden;
+    }
+
+    /* rate tables */
+    .rate-tables { display: flex; gap: 12px; }
+    .rate-table { flex: 1; border: 1px solid rgba(212,160,48,0.28); border-radius: 8px; overflow: hidden; }
+    .rate-table-header {
+      background: rgba(212,160,48,0.12); border-bottom: 1px solid rgba(212,160,48,0.22);
+      padding: 13px 18px; display: flex; align-items: center; gap: 10px;
+    }
+    .rate-table-header-title { font-family: 'Cinzel', serif; font-size: 9pt; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; font-weight: 600; }
+    .rate-table-subnote { font-family: 'Inter', sans-serif; font-size: 7.5pt; color: var(--cream-dim); margin-top: 3px; }
+    .rate-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .rate-row:last-child { border-bottom: none; }
+    .rate-row-type { font-family: 'Inter', sans-serif; font-size: 10pt; color: var(--cream); }
+    .rate-row-type small { font-size: 8.5pt; color: var(--cream-dim); }
+    .rate-row-price { font-family: 'Cormorant Garamond', serif; font-size: 26pt; font-weight: 700; color: var(--gold-lt); line-height: 1; }
+    .rate-row-price sup { font-size: 11pt; color: var(--gold); vertical-align: super; }
+
+    /* service tiles */
+    .services-heading {
+      font-family: 'Inter', sans-serif; font-size: 8.5pt; font-weight: 700;
+      letter-spacing: .24em; color: var(--gold); text-transform: uppercase;
+      text-align: center; margin-bottom: 10px;
+    }
+    .services-tiles { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; }
+    .svc-tile {
+      border: 1px solid rgba(212,160,48,0.25); border-radius: 8px;
+      padding: 14px 10px 12px; text-align: center;
+      background: linear-gradient(160deg, rgba(255,255,255,.025), rgba(212,160,48,.05));
+      position: relative; overflow: hidden;
+    }
+    .svc-tile::before {
+      content: ''; position: absolute; top: 0; left: 15%; right: 15%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .svc-tile svg { display: block; margin: 0 auto 7px; }
+    .svc-tile-name { font-family: 'Inter', sans-serif; font-size: 8.5pt; font-weight: 700; color: var(--white); display: block; letter-spacing: .04em; }
+    .svc-tile-desc { font-family: 'Inter', sans-serif; font-size: 7.5pt; font-weight: 400; color: var(--cream-dim); line-height: 1.35; display: block; margin-top: 3px; }
+
+    /* payment */
+    .payment-row { display: flex; gap: 10px; }
+    .payment-card { flex: 1; border: 1px solid rgba(212,160,48,0.25); border-radius: 8px; overflow: hidden; }
+    .payment-card-header {
+      background: rgba(212,160,48,.1); border-bottom: 1px solid rgba(212,160,48,.2);
+      padding: 8px 12px;
+      font-family: 'Inter', sans-serif; font-size: 7.5pt; font-weight: 600;
+      letter-spacing: .1em; color: var(--gold); text-transform: uppercase; text-align: center;
+    }
+    .payment-card-body { padding: 9px 12px; }
+    .method-detail { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 400; color: var(--cream); line-height: 1.65; }
+
+    /* checkin — 5 columns */
+    .checkin-strip { display: grid; grid-template-columns: repeat(5,1fr); border: 1px solid rgba(212,160,48,.22); border-radius: 8px; overflow: hidden; }
+    .ci-cell { text-align: center; padding: 14px 8px; border-right: 1px solid rgba(212,160,48,.14); }
+    .ci-cell:last-child { border-right: none; }
+    .ci-label { font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .15em; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 6px; font-weight: 600; }
+    .ci-value { font-family: 'Cormorant Garamond', serif; font-size: 20pt; font-weight: 700; color: var(--white); line-height: 1; }
+    .ci-note { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 400; color: var(--cream-dim); display: block; margin-top: 3px; }
+
+    /* add/remove buttons */
+    .add-item-btn {
+      display: none; align-items: center; gap: 5px;
+      font-family: 'Inter', sans-serif; font-size: 7pt; font-weight: 600; color: var(--gold);
+      background: none; border: 1px dashed rgba(212,160,48,0.4); border-radius: 4px;
+      padding: 4px 10px; cursor: pointer; margin-top: 4px; letter-spacing: .05em;
+    }
+    body.edit-mode .add-item-btn { display: inline-flex; }
+    .remove-item-btn {
+      display: none; background: none; border: none;
+      color: rgba(212,160,48,0.5); font-size: 10pt; cursor: pointer;
+      padding: 0 0 0 6px; line-height: 1; flex-shrink: 0;
+    }
+    body.edit-mode .remove-item-btn { display: inline; }
+
+    /* ---- ADD/REMOVE PHOTO BUTTONS ---- */
+    .add-photo-btn {
+      display: none; align-items: center; gap: 5px;
+      font-family: 'Inter', sans-serif; font-size: 7pt; font-weight: 600; color: var(--gold);
+      background: none; border: 1px dashed rgba(212,160,48,0.4); border-radius: 4px;
+      padding: 4px 10px; cursor: pointer; margin: 4px; letter-spacing: .05em;
+    }
+    body.edit-mode .add-photo-btn { display: inline-flex; }
+    .remove-photo-btn {
+      display: none; position: absolute; top: 6px; right: 6px; z-index: 10;
+      background: rgba(6,14,8,.85); border: 1px solid rgba(212,160,48,.5);
+      color: var(--gold); font-size: 9pt; cursor: pointer;
+      padding: 2px 7px; border-radius: 4px; line-height: 1;
+    }
+    body.edit-mode .remove-photo-btn { display: block; }
+    body.edit-mode .hab-cell .hab-label { z-index: 6; }
+    body.edit-mode .hab-cell:hover .photo-overlay { opacity: 1; }
+    body.edit-mode .mosaic-cell:hover .photo-overlay { opacity: 1; }
+
+    /* ---- RESERVA INFO (texto libre) ---- */
+    .reserva-info { padding: 2px 0 7px; }
+    .reserva-info-title { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 700; color: var(--gold); letter-spacing: .03em; margin-bottom: 5px; }
+    .reserva-list { list-style: none; display: flex; flex-direction: column; gap: 1px; padding: 0; margin-bottom: 7px; }
+    .reserva-list li { font-family: 'Inter', sans-serif; font-size: 8pt; color: var(--cream-dim); padding-left: 14px; position: relative; line-height: 1.65; }
+    .reserva-list li::before { content: '◆'; position: absolute; left: 0; top: 4px; color: var(--gold); font-size: 5pt; }
+    .reserva-info-sub { font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 600; color: var(--cream); }
+
+    /* ================================================================
+       PAGE — RESERVA Y MEDIOS DE PAGO
+    ================================================================ */
+    .reserva-page-inner {
+      flex: 1; display: flex; flex-direction: column;
+      padding: 22px 40px 16px; gap: 13px; overflow: hidden;
+    }
+    .reserva-page-header { flex-shrink: 0; }
+    .reserva-page-label {
+      font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .32em;
+      color: var(--bg); background: var(--gold);
+      display: inline-block; padding: 3px 14px; border-radius: 2px;
+      margin-bottom: 8px; font-weight: 600;
+    }
+    .reserva-page-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 26pt;
+      font-weight: 700; font-style: italic; color: var(--white); line-height: 1.08;
+    }
+    .reserva-bloque { flex-shrink: 0; }
+    .reserva-bloque-titulo {
+      font-family: 'Inter', sans-serif; font-size: 9.5pt; font-weight: 700;
+      color: var(--gold); letter-spacing: .02em; margin-bottom: 8px;
+    }
+    .reserva-lista-grande { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .reserva-lista-grande li {
+      font-family: 'Inter', sans-serif; font-size: 9.5pt; color: var(--cream);
+      padding-left: 18px; position: relative; line-height: 1.55;
+    }
+    .reserva-lista-grande li::before {
+      content: '◆'; position: absolute; left: 0; top: 5px;
+      color: var(--gold); font-size: 6pt;
+    }
+    .reserva-pago-aviso {
+      font-family: 'Cormorant Garamond', serif; font-size: 13.5pt; font-weight: 600;
+      font-style: italic; color: var(--white); line-height: 1.35;
+      border-left: 3px solid var(--gold); padding-left: 15px; flex-shrink: 0;
+    }
+    .reserva-pago-cards { display: flex; gap: 12px; flex-shrink: 0; }
+    .pago-card {
+      flex: 1; border: 1px solid rgba(212,160,48,.3); border-radius: 8px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .pago-card-header {
+      background: rgba(212,160,48,.12); border-bottom: 1px solid rgba(212,160,48,.22);
+      padding: 9px 16px; font-family: 'Cinzel', serif; font-size: 8pt;
+      font-weight: 700; letter-spacing: .15em; color: var(--gold);
+      text-transform: uppercase; text-align: center;
+    }
+    .pago-card-body { padding: 11px 16px; display: flex; flex-direction: column; gap: 7px; }
+    .pago-detail { display: flex; flex-direction: column; gap: 1px; }
+    .pago-label {
+      font-family: 'Cinzel', serif; font-size: 6pt; letter-spacing: .18em;
+      color: var(--gold); text-transform: uppercase; font-weight: 600;
+    }
+    .pago-value {
+      font-family: 'Inter', sans-serif; font-size: 9.5pt; color: var(--cream); font-weight: 500;
+    }
+    .pago-card-yape { flex: 0.6; }
+    .pago-yape-num {
+      font-family: 'Cormorant Garamond', serif; font-size: 26pt;
+      font-weight: 700; color: var(--gold-lt); line-height: 1; margin-bottom: 5px;
+    }
+    .pago-yape-titular {
+      font-family: 'Inter', sans-serif; font-size: 8.5pt; color: var(--cream-dim);
+    }
+
+    /* ================================================================
+       PAGE — CARACTERÍSTICAS DE HABITACIONES
+    ================================================================ */
+    .carac-inner {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: center; padding: 36px 42px;
+    }
+    .carac-label {
+      font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .32em;
+      color: var(--bg); background: var(--gold);
+      display: inline-block; padding: 4px 16px; border-radius: 2px;
+      margin-bottom: 16px; font-weight: 600;
+    }
+    .carac-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 30pt;
+      font-weight: 700; font-style: italic; color: var(--white);
+      line-height: 1.08; margin-bottom: 36px;
+    }
+    .carac-table { width: 100%; border-collapse: collapse; border: 1px solid rgba(212,160,48,.3); border-radius: 8px; overflow: hidden; }
+    .carac-table thead tr { background: var(--gold); }
+    .carac-table th {
+      font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .22em;
+      color: var(--bg); font-weight: 700; text-transform: uppercase;
+      padding: 13px 20px; text-align: left;
+    }
+    .carac-table th:last-child { text-align: center; width: 60px; }
+    .carac-table td {
+      font-family: 'Inter', sans-serif; font-size: 10pt; color: var(--cream);
+      padding: 17px 20px; border-bottom: 1px solid rgba(212,160,48,.1); line-height: 1.4;
+    }
+    .carac-table tr:last-child td { border-bottom: none; }
+    .carac-table tr:nth-child(even) td { background: rgba(255,255,255,.025); }
+    .carac-td-tipo {
+      font-family: 'Cinzel', serif; font-size: 9pt; font-weight: 700;
+      color: var(--gold); letter-spacing: .08em; white-space: nowrap;
+    }
+    .carac-td-pax {
+      text-align: center; font-family: 'Cormorant Garamond', serif;
+      font-size: 22pt; font-weight: 700; color: var(--white); line-height: 1;
+    }
+
+    /* ================================================================
+       PAGE 2b — GALERÍA HABITACIONES
+    ================================================================ */
+    .hab-grid {
+      flex: 1; display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 2px; overflow: hidden; background: var(--bg);
+    }
+    .hab-cell { position: relative; overflow: hidden; }
+    .hab-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hab-label {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
+      background: linear-gradient(to top, rgba(4,9,5,.75) 0%, transparent 100%);
+      padding: 22px 12px 9px;
+    }
+    .hab-label-type {
+      font-family: 'Cinzel', serif; font-size: 10pt; letter-spacing: .18em;
+      color: var(--gold); text-transform: uppercase; display: block;
+      font-weight: 700;
+      text-shadow: 0 1px 6px rgba(0,0,0,1), 0 0 12px rgba(0,0,0,.8);
+    }
+    .hab-label-name {
+      font-family: 'Cormorant Garamond', serif; font-size: 12pt; font-weight: 700;
+      font-style: italic; color: var(--white); line-height: 1.1;
+      text-shadow: 0 1px 6px rgba(0,0,0,.9);
+    }
+
+    /* ================================================================
+       PAGE 3 — INSTALACIONES
+    ================================================================ */
+    .p3-header {
+      flex-shrink: 0; height: 52px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-bottom: 1px solid rgba(212,160,48,.18); background: rgba(0,0,0,.14);
+    }
+    .p3-header-label {
+      font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .3em;
+      color: var(--bg); background: var(--gold);
+      display: inline-block; padding: 3px 12px; border-radius: 2px; margin-bottom: 5px;
+    }
+    .p3-header-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 18pt;
+      font-style: italic; font-weight: 700; color: var(--cream); line-height: 1.1;
+    }
+    .photo-mosaic { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .mosaic-gap { flex-shrink: 0; height: 2px; background: var(--bg); }
+    .mosaic-row { display: flex; flex-shrink: 0; }
+    .mosaic-row.r1 { flex: 1.1; } .mosaic-row.r2 { flex: 1.3; } .mosaic-row.r3 { flex: 1; }
+    .mosaic-cell { position: relative; overflow: hidden; flex-shrink: 0; }
+    .mosaic-cell + .mosaic-cell { margin-left: 2px; }
+    .mosaic-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mosaic-caption-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(to top, rgba(4,9,5,.82) 0%, transparent 100%);
+      padding: 18px 10px 8px; z-index: 2;
+    }
+    .mosaic-caption {
+      font-family: 'Inter', sans-serif; font-size: 8.5pt; font-weight: 500;
+      color: var(--white);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      line-height: 1.3;
+    }
+
+    /* ================================================================
+       PAGE 4 — TERMINOS Y CONDICIONES
+    ================================================================ */
+    .p5-banner { flex-shrink: 0; height: 46mm; position: relative; overflow: hidden; }
+    .p5-banner .photo-wrap { width: 100%; height: 100%; }
+    .p5-banner-overlay {
+      position: absolute; inset: 0; z-index: 2;
+      background: linear-gradient(to bottom, rgba(4,9,5,.06) 0%, rgba(4,9,5,.65) 100%);
+    }
+    .p5-banner-title { position: absolute; bottom: 20px; left: 26px; z-index: 3; }
+    .p5-banner-label {
+      font-family: 'Cinzel', serif; font-size: 7pt; letter-spacing: .3em;
+      color: var(--bg); background: var(--gold);
+      font-weight: 600;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      display: inline-block; padding: 3px 12px; border-radius: 2px;
+      margin-bottom: 10px;
+    }
+    .p5-banner-h {
+      font-family: 'Cormorant Garamond', serif; font-size: 36pt;
+      font-weight: 700; font-style: italic; color: var(--white); line-height: 1.08;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.7);
+    }
+    .p5-banner-sub {
+      font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 400;
+      color: var(--cream-dim); letter-spacing: .08em; display: block; margin-top: 5px;
+    }
+
+    /* flat auto-grid terms */
+    .p5-terms-area {
+      flex: 1; display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: auto;
+      align-content: start;
+      gap: 8px 20px;
+      padding: 14px 20px 10px;
+      overflow: hidden;
+    }
+    .term-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 10px;
+      border-left: 2.5px solid rgba(212,160,48,0.5);
+      border-radius: 5px;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid rgba(212,160,48,.1);
+    }
+    .term-num {
+      font-family: 'Cormorant Garamond', serif; font-size: 22pt; font-weight: 700;
+      color: rgba(212,160,48,.70); line-height: 1; flex-shrink: 0; width: 26px; text-align: right;
+    }
+    .term-body { flex: 1; }
+    .term-title {
+      font-family: 'Inter', sans-serif; font-size: 8pt; font-weight: 700;
+      letter-spacing: .10em; color: var(--gold); text-transform: uppercase;
+      display: block; margin-bottom: 4px;
+    }
+    .term-desc { font-family: 'Inter', sans-serif; font-size: 8.5pt; font-weight: 400; color: var(--cream-dim); line-height: 1.65; }
+
+    /* social — 5 columns */
+    .social-block { flex-shrink: 0; padding: 14px 24px 14px; }
+    .social-title {
+      font-family: 'Cinzel', serif; font-size: 10pt; letter-spacing: .28em;
+      color: var(--gold); text-transform: uppercase; text-align: center; margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .social-grid {
+      display: grid; grid-template-columns: repeat(5,1fr);
+      border: 1px solid rgba(212,160,48,.25); border-radius: 10px; overflow: hidden;
+    }
+    .social-cell svg { display: block; margin: 0 auto 8px; }
+    .social-cell { text-align: center; padding: 18px 8px; border-right: 1px solid rgba(212,160,48,.14); }
+    .social-cell:last-child { border-right: none; }
+    .social-cell-label { font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .18em; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 5px; font-weight: 600; }
+    .social-cell-value { font-family: 'Inter', sans-serif; font-size: 9pt; font-weight: 500; color: var(--white); line-height: 1.4; }
+  
+</style>
 </head>
 <body>
 
@@ -645,29 +1949,22 @@
     <h4>Paginas</h4>
     <button class="sidebar-nav-btn" onclick="scrollToPage('page1')">1 — Portada</button>
     <button class="sidebar-nav-btn" onclick="scrollToPage('page2')">2 — Tarifas y Servicios</button>
-    <button class="sidebar-nav-btn" onclick="scrollToPage('page3')">3 — Tarifas Habitaciones</button>
-    <button class="sidebar-nav-btn" onclick="scrollToPage('page4')">4 — Info para Reservar</button>
-    <button class="sidebar-nav-btn" onclick="scrollToPage('page5')">5 — Tipos de Habitación</button>
-    <button class="sidebar-nav-btn" onclick="scrollToPage('page6')">6 — Menú Grupal</button>
-    <button class="sidebar-nav-btn" onclick="scrollToPage('page7')">7 — Términos y Condiciones</button>
+    <button class="sidebar-nav-btn" onclick="scrollToPage('page3')">3 — Instalaciones</button>
+    <button class="sidebar-nav-btn" onclick="scrollToPage('page4')">4 — Menu del Restaurante</button>
+    <button class="sidebar-nav-btn" onclick="scrollToPage('page5')">5 — Terminos y Condiciones</button>
   </div>
   <div class="sidebar-section">
     <h4>Fotos</h4>
     <div class="photo-row-item"><span class="photo-row-name">Portada</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgCover')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgCover','Portada')">Ajustar</button></div></div>
     <div class="photo-row-item"><span class="photo-row-name">Pag 2 — Hero</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgHeroP2')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgHeroP2','Pag 2 Hero')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 3 — Hero Habitaciones</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgHeroHab')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgHeroHab','Pag 3 Hero')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Hab. 1</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgH1')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgH1','Hab. 1')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Hab. 2</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgH2')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgH2','Hab. 2')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Hab. 3</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgH3')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgH3','Hab. 3')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Hab. 4</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgH4')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgH4','Hab. 4')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Hab. 5</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgH5')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgH5','Hab. 5')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Hab. 6</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgH6')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgH6','Hab. 6')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Hab. 7</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgH7')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgH7','Hab. 7')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Hab. 8</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgH8')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgH8','Hab. 8')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Hab. 9</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgH9')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgH9','Hab. 9')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 6 — Menú foto 1</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgMenu')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgMenu','Menu foto 1')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 6 — Menú foto 2</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgMenu2')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgMenu2','Menu foto 2')">Ajustar</button></div></div>
-    <div class="photo-row-item"><span class="photo-row-name">Pag 7 — Banner T&C</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgP5banner')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgP5banner','Banner TyC')">Ajustar</button></div></div>
+    <div class="photo-row-item"><span class="photo-row-name">Pag 3 — Habitacion 1</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgM1')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgM1','Hab. 1')">Ajustar</button></div></div>
+    <div class="photo-row-item"><span class="photo-row-name">Pag 3 — Habitacion 2</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgM2')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgM2','Hab. 2')">Ajustar</button></div></div>
+    <div class="photo-row-item"><span class="photo-row-name">Pag 3 — Restaurante</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgM3')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgM3','Restaurante')">Ajustar</button></div></div>
+    <div class="photo-row-item"><span class="photo-row-name">Pag 3 — Piscina 1</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgM4')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgM4','Piscina 1')">Ajustar</button></div></div>
+    <div class="photo-row-item"><span class="photo-row-name">Pag 3 — Piscina 2</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgM5')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgM5','Piscina 2')">Ajustar</button></div></div>
+    <div class="photo-row-item"><span class="photo-row-name">Pag 4 — Menu foto 1</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgMenu')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgMenu','Menu foto 1')">Ajustar</button></div></div>
+    <div class="photo-row-item"><span class="photo-row-name">Pag 4 — Menu foto 2</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgMenu2')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgMenu2','Menu foto 2')">Ajustar</button></div></div>
+    <div class="photo-row-item"><span class="photo-row-name">Pag 5 — Banner</span><div class="photo-row-actions"><button class="photo-action-btn" onclick="triggerPhoto('imgP5banner')">Cambiar</button><button class="photo-action-btn" onclick="activatePhotoAdj('imgP5banner','Banner Terms')">Ajustar</button></div></div>
   </div>
   <div class="sidebar-section" id="photoAdjSection" style="display:none;">
     <h4>Ajustar encuadre</h4>
